@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>178ESP - 至尊百家乐</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #0a0c12;
+            font-family: 'Segoe UI', 'PingFang SC', Roboto, system-ui;
+            color: #e6d5a8;
+        }
+        .table-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+        .table {
+            background: radial-gradient(circle at 30% 20%, #1e6b4c, #0b4635);
+            border-radius: 64px 64px 48px 48px;
+            padding: 24px 20px 32px;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.6), inset 0 1px 2px rgba(255,255,255,0.2);
+            border-bottom: 8px solid #c9a03d;
+            position: relative;
+        }
+        .dealer-area {
+            background: #1a2a24cc;
+            backdrop-filter: blur(8px);
+            border-radius: 48px;
+            padding: 16px;
+            margin-bottom: 24px;
+            box-shadow: inset 0 0 12px #00000055, 0 6px 12px rgba(0,0,0,0.3);
+        }
+        .cards {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin: 16px 0;
+            min-height: 130px;
+            flex-wrap: wrap;
+        }
+        .card {
+            background: white;
+            width: 80px;
+            height: 110px;
+            border-radius: 12px;
+            box-shadow: -3px 3px 12px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: #222;
+            transition: 0.2s;
+            position: relative;
+        }
+        .card.back {
+            background: repeating-linear-gradient(45deg, #2b5797, #2b5797 14px, #1e3a6b 14px, #1e3a6b 28px);
+            border: 1px solid gold;
+        }
+        .card .rank { font-size: 38px; font-weight: 800; }
+        .card .suit { font-size: 30px; }
+        .score {
+            font-size: 28px;
+            font-weight: bold;
+            background: #000000aa;
+            backdrop-filter: blur(4px);
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 60px;
+        }
+        .role {
+            background: #c9a03d;
+            display: inline-block;
+            padding: 6px 24px;
+            border-radius: 40px;
+            color: #1e2a1a;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .chips {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 24px 0 16px;
+            flex-wrap: wrap;
+        }
+        .chip {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #f5d742, #c97e0a);
+            box-shadow: 0 8px 0 #7e4a0b, inset 0 2px 6px rgba(255,255,255,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 22px;
+            color: #2c2c2c;
+            cursor: pointer;
+            transition: 0.05s linear;
+            border: 1px solid #ffefb0;
+        }
+        .chip:active { transform: translateY(5px); box-shadow: 0 3px 0 #7e4a0b; }
+        .bet-buttons {
+            display: flex;
+            gap: 16px;
+            margin: 20px 0;
+        }
+        .bet-btn {
+            flex: 1;
+            background: #2c2e3a;
+            border: 2px solid #ffd966;
+            color: #ffd966;
+            text-align: center;
+            padding: 14px 0;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .bet-btn.active { background: #c9a03d; color: #1a1f2a; border-color: white; }
+        .place-btn {
+            background: #e67e22;
+            width: 100%;
+            padding: 16px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 22px;
+            text-align: center;
+            cursor: pointer;
+            margin: 16px 0;
+            box-shadow: 0 4px 0 #b45f1b;
+            transition: 0.05s linear;
+        }
+        .place-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #b45f1b; }
+        .balance-bar {
+            background: #000000aa;
+            backdrop-filter: blur(8px);
+            border-radius: 60px;
+            padding: 10px 24px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        .admin-panel {
+            background: #2c2e3acc;
+            backdrop-filter: blur(8px);
+            border-radius: 48px;
+            padding: 20px;
+            margin-top: 24px;
+            border: 1px solid gold;
+        }
+        .admin-row { display: flex; gap: 16px; flex-wrap: wrap; margin: 16px 0; justify-content: center; }
+        .admin-btn { background: #cc5500; padding: 10px 24px; border-radius: 60px; font-weight: bold; cursor: pointer; text-align: center; }
+        .recharge { display: flex; gap: 12px; margin: 16px 0; flex-wrap: wrap; }
+        input { background: #fef3c7; border: none; padding: 12px 16px; border-radius: 60px; flex: 1; font-size: 16px; color: #1e2a1a; }
+        .back-btn { background: #5a626e; display: inline-block; padding: 8px 28px; border-radius: 60px; margin-bottom: 16px; cursor: pointer; font-weight: bold; }
+        .timer { background: #010101aa; backdrop-filter: blur(8px); border-radius: 60px; padding: 8px 24px; text-align: center; font-family: monospace; font-size: 28px; font-weight: bold; margin: 12px 0; display: inline-block; width: auto; }
+        .footer { font-size: 11px; text-align: center; margin-top: 24px; opacity: 0.5; }
+        .login-box {
+            background: #122c20;
+            padding: 32px 24px;
+            border-radius: 60px;
+            max-width: 400px;
+            margin: 80px auto;
+            text-align: center;
+        }
+        .login-box input { margin: 12px 0; width: 100%; }
+        .login-box button { background: #e67e22; padding: 14px; border-radius: 60px; width: 100%; font-weight: bold; margin-top: 12px; cursor: pointer; }
+        @keyframes goldFlash { 0% { text-shadow: 0 0 0 gold; } 50% { text-shadow: 0 0 20px gold; } 100% { text-shadow: 0 0 0 gold; } }
+        .winner-effect { animation: goldFlash 0.5s ease 3; }
+    </style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+    // ==================== 用户系统 ====================
+    let users = JSON.parse(localStorage.getItem('baccarat_users')) || [];
+    let currentUser = JSON.parse(localStorage.getItem('baccarat_currentUser')) || null;
+    
+    // 游戏状态
+    let gameState = {
+        status: 'betting',      // betting, dealing, result
+        timer: 30,
+        interval: null,
+        bankerScore: 0,
+        playerScore: 0,
+        bankerCards: [],
+        playerCards: [],
+        winner: null,
+        manualWinner: null,     // 庄家强制结果
+        bets: { banker: 0, player: 0, tie: 0 },
+        pendingChip: 0,
+        selectedBet: null,
+        roundCount: 0,          // 第几局，用于强制和
+        forcedTieRound: 15,     // 每15局强制和
+        lastWinner: null
+    };
+    
+    // 最小最大下注
+    const MIN_BET = 20;
+    const MAX_BET = 10000;
+    
+    function saveUsers() { localStorage.setItem('baccarat_users', JSON.stringify(users)); }
+    function getBalance() { if(!currentUser) return 0; let u=users.find(u=>u.id===currentUser.id); return u?u.balance:0; }
+    function updateBalance(delta) { let u=users.find(u=>u.id===currentUser.id); if(u){ u.balance+=delta; currentUser.balance=u.balance; saveUsers(); localStorage.setItem('baccarat_currentUser',JSON.stringify(currentUser)); } }
+    function adminAddBalance(userId,amt){ let u=users.find(u=>u.id===userId); if(u){ u.balance+=amt; if(currentUser&&currentUser.id===userId) currentUser.balance=u.balance; saveUsers(); return true; } return false; }
+    function register(usr,pwd){ if(users.find(u=>u.username===usr)) return false; users.push({id:Date.now(),username:usr,password:pwd,nickname:usr,balance:0,role:'member'}); saveUsers(); return true; }
+    function login(usr,pwd){ let u=users.find(u=>u.username===usr&&u.password===pwd); if(u){ currentUser=u; localStorage.setItem('baccarat_currentUser',JSON.stringify(u)); return true; } if(usr==='admin'&&pwd==='admin888'){ let admin=users.find(u=>u.role==='admin'); if(!admin){ admin={id:0,username:'admin',nickname:'庄家',balance:0,role:'admin'}; users.push(admin); saveUsers(); } currentUser=admin; localStorage.setItem('baccarat_currentUser',JSON.stringify(admin)); return true; } return false; }
+    function logout(){ currentUser=null; localStorage.removeItem('baccarat_currentUser'); location.reload(); }
+    
+    // 播放音效
+    function playSound(type) {
+        try {
+            let audio = new Audio();
+            if(type==='chip') audio.src='https://www.soundjay.com/misc/sounds/chip-trick-2.mp3';
+            else if(type==='shuffle') audio.src='https://www.soundjay.com/misc/sounds/card-shuffle-1.mp3';
+            else if(type==='win') audio.src='https://www.soundjay.com/misc/sounds/crowd-cheer-2.mp3';
+            else if(type==='deal') audio.src='https://www.soundjay.com/misc/sounds/card-flip-1.mp3';
+            audio.volume=0.4;
+            audio.play().catch(e=>console.log);
+        } catch(e){}
+    }
+    
+    // 随机牌
+    function randomCard(){
+        let r=Math.floor(Math.random()*13)+1;
+        let v=r>=10?0:r;
+        let suit=['♠','♥','♣','♦'][Math.floor(Math.random()*4)];
+        let rank=r===1?'A':r===11?'J':r===12?'Q':r===13?'K':r.toString();
+        return {rank,value:v,suit};
+    }
+    function calScore(cards){ return cards.reduce((s,c)=>s+c.value,0)%10; }
+    
+    function dealFullCards(){
+        let banker=[randomCard(),randomCard()];
+        let player=[randomCard(),randomCard()];
+        let bScore=calScore(banker),pScore=calScore(player);
+        if(pScore<=5 && bScore<=7){ player.push(randomCard()); pScore=calScore(player); if(bScore<=5){ banker.push(randomCard()); bScore=calScore(banker); } }
+        else if(bScore<=5){ banker.push(randomCard()); bScore=calScore(banker); }
+        return {bankerCards:banker,playerCards:player,bankerScore:bScore,playerScore:pScore};
+    }
+    
+    // 机器人决定赢家
+    function decideWinnerByBet(){
+        let bankerBet = gameState.bets.banker;
+        let playerBet = gameState.bets.player;
+        let tieBet = gameState.bets.tie;
+        
+        // 每15局强制和
+        let isForcedTie = (gameState.roundCount % gameState.forcedTieRound === 0) && gameState.roundCount !== 0;
+        if(isForcedTie) return 'tie';
+        
+        // 投注最少规则
+        if(bankerBet < playerBet) return 'banker';
+        if(playerBet < bankerBet) return 'player';
+        if(bankerBet === playerBet) return 'tie';
+        return 'player';
+    }
+    
+    function settleGame(winner){
+        let bankerBet = gameState.bets.banker;
+        let playerBet = gameState.bets.player;
+        let tieBet = gameState.bets.tie;
+        let totalIn = bankerBet + playerBet + tieBet;
+        
+        let payout = 0;
+        if(winner === 'banker') payout = bankerBet * 0.95;
+        else if(winner === 'player') payout = playerBet;
+        else if(winner === 'tie') payout = tieBet * 8;
+        
+        if(currentUser && currentUser.role !== 'admin'){
+            if( (winner === 'banker' && gameState.selectedBet === 'banker') ||
+                (winner === 'player' && gameState.selectedBet === 'player') ||
+                (winner === 'tie' && gameState.selectedBet === 'tie') ){
+                updateBalance(payout);
+            }
+        }
+        gameState.bets = { banker:0, player:0, tie:0 };
+        gameState.lastWinner = winner;
+    }
+    
+    function stopTimer(){ if(gameState.interval){ clearInterval(gameState.interval); gameState.interval=null; } }
+    function startTimer(){
+        if(gameState.interval) stopTimer();
+        gameState.interval = setInterval(()=>{
+            if(gameState.status === 'betting'){
+                if(gameState.timer <= 1){
+                    gameState.status = 'dealing';
+                    render();
+                    playSound('shuffle');
+                    let winner = gameState.manualWinner !== null ? gameState.manualWinner : decideWinnerByBet();
+                    gameState.manualWinner = null;
+                    let result = dealFullCards();
+                    if(winner === 'banker') { result.bankerScore = 8; result.playerScore = 3; result.bankerCards = [randomCard(),randomCard()]; result.playerCards = [randomCard(),randomCard()]; }
+                    else if(winner === 'player') { result.bankerScore = 2; result.playerScore = 7; result.bankerCards = [randomCard(),randomCard()]; result.playerCards = [randomCard(),randomCard()]; }
+                    else { result.bankerScore = 3; result.playerScore = 3; result.bankerCards = [randomCard(),randomCard()]; result.playerCards = [randomCard(),randomCard()]; }
+                    gameState.bankerCards = result.bankerCards;
+                    gameState.playerCards = result.playerCards;
+                    gameState.bankerScore = result.bankerScore;
+                    gameState.playerScore = result.playerScore;
+                    gameState.winner = winner;
+                    settleGame(winner);
+                    gameState.status = 'result';
+                    render();
+                    setTimeout(()=>{
+                        gameState.status = 'betting';
+                        gameState.timer = 30;
+                        gameState.bankerCards = [];
+                        gameState.playerCards = [];
+                        gameState.winner = null;
+                        gameState.roundCount++;
+                        render();
+                        startTimer();
+                    }, 3800);
+                } else {
+                    gameState.timer--;
+                    render();
+                }
+            }
+        }, 1000);
+    }
+    
+    function placeBet(betType){
+        if(!currentUser || currentUser.role==='admin') return;
+        if(gameState.status !== 'betting'){ alert('等待下局'); return; }
+        if(gameState.pendingChip < MIN_BET){ alert(`最低下注 ${MIN_BET}`); return; }
+        if(gameState.pendingChip > MAX_BET){ alert(`最高下注 ${MAX_BET}`); return; }
+        let bal = getBalance();
+        if(bal < gameState.pendingChip){ alert('余额不足'); return; }
+        updateBalance(-gameState.pendingChip);
+        if(betType === 'banker') gameState.bets.banker += gameState.pendingChip;
+        else if(betType === 'player') gameState.bets.player += gameState.pendingChip;
+        else if(betType === 'tie') gameState.bets.tie += gameState.pendingChip;
+        gameState.selectedBet = betType;
+        gameState.pendingChip = 0;
+        render();
+    }
+    
+    function setChip(amt){
+        if(!currentUser || currentUser.role==='admin') return;
+        gameState.pendingChip = amt;
+        render();
+    }
+    
+    function render(){
+        const app = document.getElementById('app');
+        if(!currentUser){
+            app.innerHTML = `<div class="login-box"><h2>🎲 178ESP 至尊百家乐</h2><input id="loginUser" placeholder="用户名"><input id="loginPass" type="password" placeholder="密码"><button id="doLogin">登录</button><hr><div>新用户注册</div><input id="regUser" placeholder="用户名"><input id="regPass" type="password" placeholder="密码"><button id="doReg">注册</button></div>`;
+            document.getElementById('doLogin').onclick = () => { if(login(document.getElementById('loginUser').value,document.getElementById('loginPass').value)) render(); else alert('登录失败'); };
+            document.getElementById('doReg').onclick = () => { if(register(document.getElementById('regUser').value,document.getElementById('regPass').value)) alert('注册成功'); else alert('用户名存在'); };
+            return;
+        }
+        
+        let isAdmin = (currentUser.role === 'admin');
+        let balance = getBalance();
+        let timerText = gameState.status==='betting' ? `⏱️ ${gameState.timer}秒` : '开牌中...';
+        
+        let cardsHtml = '';
+        if(gameState.status==='result' || gameState.bankerCards.length>0){
+            cardsHtml = `<div class="dealer-area"><div><span class="role">庄家</span> <span class="score">${gameState.bankerScore}点</span></div><div class="cards">${gameState.bankerCards.map(c=>`<div class="card"><div class="rank">${c.rank}</div><div class="suit">${c.suit}</div></div>`).join('')}</div><div><span class="role">闲家</span> <span class="score">${gameState.playerScore}点</span></div><div class="cards">${gameState.playerCards.map(c=>`<div class="card"><div class="rank">${c.rank}</div><div class="suit">${c.suit}</div></div>`).join('')}</div><div class="timer" style="margin-top:12px">${gameState.winner==='banker'?'庄家赢！':gameState.winner==='player'?'闲家赢！':gameState.winner==='tie'?'和局！':'⚡'}</div></div>`;
+        } else {
+            cardsHtml = `<div class="dealer-area"><div class="cards"><div class="card back"></div><div class="card back"></div></div><div style="text-align:center">等待开牌</div></div>`;
+        }
+        
+        let html = `
+            <div class="table-container">
+                <div class="balance-bar"><span>🎲 ${currentUser.nickname}</span><span>💰 ${balance.toFixed(2)}</span>${!isAdmin ? `<span style="background:#f0b90b;color:#1a2a1f;padding:2px 16px;border-radius:60px;cursor:pointer" id="logoutBtn">退出</span>` : ''}</div>
+                <div class="table">
+                    ${cardsHtml}
+                    <div class="timer" style="display:inline-block">${timerText}</div>
+                    ${!isAdmin && gameState.status==='betting' ? `
+                    <div class="chips">
+                        <div class="chip" data-chip="50">50</div>
+                        <div class="chip" data-chip="100">100</div>
+                        <div class="chip" data-chip="500">500</div>
+                        <div class="chip" data-chip="1000">1000</div>
+                        <div class="chip" data-chip="5000">5000</div>
+                    </div>
+                    <div class="bet-buttons">
+                        <div class="bet-btn" data-bet="banker">庄 (1:0.95)</div>
+                        <div class="bet-btn" data-bet="player">闲 (1:1)</div>
+                        <div class="bet-btn" data-bet="tie">和 (1:8)</div>
+                    </div>
+                    <div style="background:#00000077; border-radius:60px; padding:8px; text-align:center">下注金额: ${gameState.pendingChip}</div>
+                    <div class="place-btn" id="placeBetBtn">✅ 确认下注</div>
+                    ` : ''}
+                    ${gameState.status!=='betting' && !isAdmin ? `<div style="text-align:center; padding:12px">下注已关闭，等待开牌</div>` : ''}
+                </div>
+                ${isAdmin ? `
+                <div class="admin-panel">
+                    <div style="font-weight:bold">🔧 庄家后台</div>
+                    <div>当前投注: 庄 ${gameState.bets.banker} | 闲 ${gameState.bets.player} | 和 ${gameState.bets.tie}</div>
+                    <div class="admin-row">
+                        <div class="admin-btn" id="forceBanker">🎲 强制庄赢</div>
+                        <div class="admin-btn" id="forcePlayer">🎲 强制闲赢</div>
+                        <div class="admin-btn" id="forceTie">🎲 强制和</div>
+                        <div class="admin-btn" id="clearForce">♻️ 恢复自动</div>
+                    </div>
+                    <div class="recharge">
+                        <input id="rechargeUserId" placeholder="会员ID/昵称">
+                        <input id="rechargeAmount" placeholder="金币数量" type="number">
+                        <div class="admin-btn" id="doRecharge">➕ 加币</div>
+                    </div>
+                    <div class="small-text">第 ${gameState.roundCount+1} 局 | 每 ${gameState.forcedTieRound} 局强制和</div>
+                </div>
+                ` : ''}
+                <div class="footer">至尊百家乐 · 公平随机 · 愿赌服输</div>
+            </div>
+        `;
+        app.innerHTML = html;
+        
+        if(!isAdmin){
+            document.querySelectorAll('.chip').forEach(c => { c.onclick = () => setChip(parseInt(c.getAttribute('data-chip'))); });
+            document.querySelectorAll('.bet-btn').forEach(b => { b.onclick = () => { gameState.selectedBet = b.getAttribute('data-bet'); render(); }; });
+            let place = document.getElementById('placeBetBtn');
+            if(place) place.onclick = () => { if(gameState.selectedBet) placeBet(gameState.selectedBet); else alert('请选庄/闲/和'); };
+            let logoutBtn = document.getElementById('logoutBtn');
+            if(logoutBtn) logoutBtn.onclick = () => logout();
+        }
+        
+        if(isAdmin){
+            document.getElementById('forceBanker').onclick = () => { gameState.manualWinner = 'banker'; if(gameState.status==='betting') gameState.timer=1; render(); };
+            document.getElementById('forcePlayer').onclick = () => { gameState.manualWinner = 'player'; if(gameState.status==='betting') gameState.timer=1; render(); };
+            document.getElementById('forceTie').onclick = () => { gameState.manualWinner = 'tie'; if(gameState.status==='betting') gameState.timer=1; render(); };
+            document.getElementById('clearForce').onclick = () => { gameState.manualWinner = null; render(); };
+            document.getElementById('doRecharge').onclick = () => {
+                let idOrName = document.getElementById('rechargeUserId').value.trim();
+                let amt = parseInt(document.getElementById('rechargeAmount').value);
+                if(!idOrName || isNaN(amt) || amt<=0) { alert('输入正确会员ID和金额'); return; }
+                let target = users.find(u=>u.id.toString()===idOrName || u.nickname===idOrName || u.username===idOrName);
+                if(!target) { alert('会员不存在'); return; }
+                adminAddBalance(target.id, amt);
+                alert(`已为 ${target.nickname} 增加 ${amt} 币`);
+                document.getElementById('rechargeAmount').value = '';
+                render();
+            };
+        }
+    }
+    
+    if(!users.find(u=>u.role==='admin')){ users.push({id:0,username:'admin',nickname:'庄家',balance:999999,role:'admin'}); saveUsers(); }
+    startTimer();
+    render();
+</script>
+</body>
+</html>
